@@ -47,6 +47,20 @@ docker compose up --build --detach
 
 Then open <http://localhost:8050>.
 
+On Windows with conda, and without Docker, run the scripts in `scripts\windows` (or double-click them). Install once, which creates the conda environment and the settings file `.env`:
+
+```bat
+scripts\windows\install.bat
+```
+
+Then start the app, which opens at <http://localhost:8050>:
+
+```bat
+scripts\windows\run.bat
+```
+
+Keep the `run.bat` window open while using the app; press Ctrl+C to stop it. Settings, such as where data is stored, are in `.env`. See [running on Windows without Docker](docs/getting-started/install.md#running-on-windows-with-conda-without-docker).
+
 To run for development, with live code and debug tools:
 
 ```bash
