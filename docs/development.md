@@ -110,6 +110,24 @@ If the input isn't rendered by a content creator, add a component for it to the 
 so that caches see the change as they would in the app. A handler that should make no change must also leave the
 database as it was: check with `database_state` and `assertNothingChanged`.
 
+## Dependencies
+
+The conda packages are listed in `conda-environment.yml`, which the Docker image is built from. The pip packages are
+in `requirements-*.txt`.
+
+`conda-lock.yml` pins every conda package for Windows (`win-64`), so that a development environment can be recreated
+exactly. Update it whenever `conda-environment.yml` changes. Build a fresh environment from the spec, without gunicorn,
+which has no Windows package. Then export the environment to the lock file:
+
+```bash
+grep -v '^\s*-\s*gunicorn' conda-environment.yml > env-no-gunicorn.yml
+conda env create --name newsegs-lock --file env-no-gunicorn.yml
+conda export --name newsegs-lock --format conda-lock-v1 --override-channels -c conda-forge -c defaults --file conda-lock.yml
+conda env remove --name newsegs-lock
+```
+
+Exporting needs a conda with the `conda-lock-v1` format (`conda export --help` lists the formats available).
+
 ## Documentation
 
 The documentation is built with [MkDocs](https://www.mkdocs.org) from the markdown in `docs/` and the docstrings in `src/`.
