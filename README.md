@@ -2,7 +2,7 @@
 
 Modelling software for grid-connected private-wire electrical networks incorporating on-site generation and storage.
 
-**[Documentation](https://robyoung88.github.io/ca-wu-newsegs-model/)** · [Install](docs/getting-started/install.md) · [User guide](docs/user-guide.md) · [Modelling principles](docs/modelling/index.md) · [Contributing](docs/development.md)
+**[Documentation](https://robyoung88.github.io/ca-wu-newsegs-model/)** · [Install](docs/getting-started/install.md) · [User guide](docs/user-guide.md) · [Video guide](docs/video-guide.md) · [Modelling principles](docs/modelling/index.md) · [Contributing](docs/development.md)
 
 ## Purpose
 
@@ -79,7 +79,7 @@ Read more, including running without Docker, environment variables and storage l
 
 ![The site configuration page](docs/assets/user-guide/site-config.png)
 
-Read more: [user guide](docs/user-guide.md)
+Read more: [user guide](docs/user-guide.md) · watch: [video guide](docs/video-guide.md), or the [playlist](https://www.youtube.com/playlist?list=PLWR86qeIE-90)
 
 ## Develop
 

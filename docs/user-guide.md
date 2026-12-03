@@ -4,6 +4,8 @@
 
 This guide gives an overview of the interactions and capabilities of the NewSEGS modelling framework as accessed via the web app. If you are looking for how to create your own models or run calculations in python, start with [Modelling principles](modelling/index.md).
 
+To watch rather than read, see the [Video guide](video-guide.md): it introduces the model, walks through the interface and works through an example.
+
 The guide will take you through the following actions:
 
  - Starting the app.
