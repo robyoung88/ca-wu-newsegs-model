@@ -83,7 +83,11 @@ jobs:
     # Promotions are merge commits, so the merge commit on main (which carries the release tag) is not
     # on canary. Bring canary up to main, or canary's next prerelease would be counted from the previous
     # release. This is a fast-forward, or a merge if canary has moved on; it is never a force push.
-    if: github.ref_type == 'branch' && github.ref_name == 'main'
+    # The result of semantic-release is checked explicitly: without a status function the condition
+    # implies success(), which is false whenever a job upstream was skipped, and on main unit-tests always is.
+    if: >-
+      !cancelled() && needs.semantic-release.result == 'success'
+      && github.ref_type == 'branch' && github.ref_name == 'main'
     needs: semantic-release
     runs-on: ubuntu-latest
     permissions:

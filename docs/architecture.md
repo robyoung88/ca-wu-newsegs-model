@@ -92,7 +92,9 @@ results from the results store when they are complete. Each completed run may tr
 *postprocessing* and *table-drawing* requests (see [Application plugins](app/plugins.md)).
 
 These processes are started as separate services in `docker-compose.yml`
-(`dash-app`, `zmq-dispatcher`, `maintenance-cron`).
+(`dash-app`, `zmq-dispatcher`, `maintenance-cron`). On Windows without Docker,
+`scripts\windows\run.ps1` starts the same three as processes, serving the front end with
+waitress (see [Install and run](getting-started/install.md#running-on-windows-with-conda-without-docker)).
 
 ## Supporting packages
 
