@@ -67,6 +67,7 @@ nav:
   - Getting started:
     - Install and run: getting-started/install.md
   - User guide: user-guide.md
+  - Video guide: video-guide.md
   - Modelling principles:
     - modelling/index.md
     - Finance model: modelling/finance.md
