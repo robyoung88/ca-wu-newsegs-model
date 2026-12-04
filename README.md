@@ -2,7 +2,7 @@
 
 Modelling software for grid-connected private-wire electrical networks incorporating on-site generation and storage.
 
-**[Documentation](https://robyoung88.github.io/ca-wu-newsegs-model/)** · [Install](docs/getting-started/install.md) · [User guide](docs/user-guide.md) · [Modelling principles](docs/modelling/index.md) · [Contributing](docs/development.md)
+**[Documentation](https://robyoung88.github.io/ca-wu-newsegs-model/)** · [Install](docs/getting-started/install.md) · [User guide](docs/user-guide.md) · [Video guide](docs/video-guide.md) · [Modelling principles](docs/modelling/index.md) · [Contributing](docs/development.md)
 
 ## Purpose
 
@@ -47,6 +47,20 @@ docker compose up --build --detach
 
 Then open <http://localhost:8050>.
 
+On Windows with conda, and without Docker, run the scripts in `scripts\windows` (or double-click them). Install once, which creates the conda environment and the settings file `.env`:
+
+```bat
+scripts\windows\install.bat
+```
+
+Then start the app, which opens at <http://localhost:8050>:
+
+```bat
+scripts\windows\run.bat
+```
+
+Keep the `run.bat` window open while using the app; press Ctrl+C to stop it. Settings, such as where data is stored, are in `.env`. See [running on Windows without Docker](docs/getting-started/install.md#running-on-windows-with-conda-without-docker).
+
 To run for development, with live code and debug tools:
 
 ```bash
@@ -65,7 +79,7 @@ Read more, including running without Docker, environment variables and storage l
 
 ![The site configuration page](docs/assets/user-guide/site-config.png)
 
-Read more: [user guide](docs/user-guide.md)
+Read more: [user guide](docs/user-guide.md) · watch: [video guide](docs/video-guide.md), or the [playlist](https://www.youtube.com/playlist?list=PLWR86qeIE-90)
 
 ## Develop
 

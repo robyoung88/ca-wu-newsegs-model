@@ -35,7 +35,7 @@ together.
 
 ## Where to start
 
-* To use the app: [User guide](user-guide.md).
+* To use the app: [User guide](user-guide.md), or watch the [Video guide](video-guide.md).
 * To understand how the pieces fit together: [Architecture](architecture.md).
 * To add a new kind of model: [Framework plugins](framework/plugins.md), then [Application plugins](app/plugins.md).
 * To understand what is stored by the app: [Database](app/database.md).
