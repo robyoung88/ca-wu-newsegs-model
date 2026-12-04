@@ -384,3 +384,52 @@ class TestLayout(unittest.TestCase):
         for item in sle.ITEMS:
             self.assertIn(repr(item.key), layout)
             registers.get_environment_feedback_artist(item.key, 'sprakeloc')
+
+class _UnpicklableProvider:
+    """A project provider that, like the app's (with its engines and locks), cannot be pickled"""
+    def __reduce__(self):
+        raise TypeError('The project provider cannot be pickled')
+
+class TestBackgroundFetch(unittest.TestCase):
+    """The fetch callback is a background callback. Where Dash spawns its process (Windows), it
+    pickles the callback with `multiprocess`, so the callback must not hold the app."""
+
+    def setUp(self):
+        from dash import DiskcacheManager
+        from newsegsmodelapp.dash_extension import NewsegsDash
+        self._dir = tempfile.TemporaryDirectory(ignore_cleanup_errors = True)
+        self.cache = diskcache.Cache(self._dir.name)
+        self.manager = DiskcacheManager(self.cache)
+        self.app = NewsegsDash(
+            __name__,
+            project_provider = _UnpicklableProvider(), # pyright: ignore[reportArgumentType]
+            results_provider = None, # pyright: ignore[reportArgumentType]
+            request_handler = None, # pyright: ignore[reportArgumentType]
+            background_callback_manager = self.manager,
+        )
+        self.app.layout = html.Div()
+        self.addCleanup(setattr, efc, '_project_provider', efc._project_provider)
+        efc.add_environment_feedback_callbacks(self.app)
+
+    def tearDown(self):
+        self.cache.close()
+        self._dir.cleanup()
+
+    def test_job_pickles(self):
+        import io
+        from multiprocess.reduction import ForkingPickler
+        self.assertEqual(len(self.manager.func_registry), 1)
+        for job_fn in self.manager.func_registry.values():
+            # As multiprocess sends the job to a spawned process
+            ForkingPickler(io.BytesIO()).dump(job_fn)
+
+    def test_forked_process_uses_the_app_provider(self):
+        self.assertIs(efc._background_project_provider(), self.app.project_provider)
+
+    def test_spawned_process_makes_a_provider(self):
+        # A spawned process imports the module afresh, so has no provider until it makes one
+        from newsegsmodelapp.backend.db.db_component_provider import CachedFromDatabaseNewsegsProjectProvider
+        efc._project_provider = None
+        provider = efc._background_project_provider()
+        self.assertIsInstance(provider, CachedFromDatabaseNewsegsProjectProvider)
+        self.assertIs(efc._background_project_provider(), provider)
