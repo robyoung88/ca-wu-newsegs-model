@@ -236,6 +236,46 @@ def draw_items(
             children.append(html.Div('This feedback could not be drawn', className = 'text-danger small'))
     return children
 
+# The project provider of the app, for the fetch callback; set by `add_environment_feedback_callbacks`
+_project_provider: NewsegsProjectProviderInterface | None = None
+
+def _background_project_provider() -> NewsegsProjectProviderInterface:
+    """The project provider of a background callback, which runs in a process of its own.
+
+    Where processes are forked (Linux, so Docker), the process inherits the provider of the app.
+    Where they are spawned (Windows), the process starts afresh, having imported only this module
+    to unpickle the callback: it registers the plugins, as the app does, and makes a provider
+    reading the same database.
+    """
+    global _project_provider
+    if _project_provider is None:
+        import newsegsmodelframework.register_plugins  # noqa: F401
+        import newsegsmodelapp.register_plugins  # noqa: F401
+        from newsegsmodelapp.backend import db
+        from newsegsmodelapp.backend.db.db_component_provider import CachedFromDatabaseNewsegsProjectProvider
+        _project_provider = CachedFromDatabaseNewsegsProjectProvider(db.get_engine)
+    return _project_provider
+
+def fetch_site_environment_data(n_clicks, site_loc, active_project_id, app_state):
+    """The fetch callback: fetch the environmental data of the site into the environment cache.
+
+    A background callback, so Dash runs it in a process of its own. Where that process is spawned
+    (Windows), Dash pickles this function to send it there. It is therefore defined at module level,
+    and registered without rebinding its name, so that it is pickled by reference; a function
+    nested in `add_environment_feedback_callbacks` would be pickled by value, with the app in its
+    closure, which cannot be pickled.
+    """
+    # First, as a spawned process has no plugins registered until then
+    project_provider = _background_project_provider()
+    source = registers.get_environment_data_source(_model_type(app_state))
+    location = site_location(site_loc)
+    if not n_clicks or source is None or location is None:
+        raise PreventUpdate
+    metamodel = focussed_metamodel(project_provider, active_project_id)
+    if metamodel is None:
+        raise PreventUpdate
+    return json.dumps(fetch_environment_data(source, location, metamodel))
+
 def add_environment_feedback_callbacks(app: NewsegsDash):
     """Bind the callbacks of the environmental feedback.
 
@@ -244,6 +284,9 @@ def add_environment_feedback_callbacks(app: NewsegsDash):
     Args:
         app: The Dash app.
     """
+    global _project_provider
+    _project_provider = app.project_provider
+
     @app.callback(
         Output(ec.FETCH_BUTTON_ID, 'disabled'),
         Output(ec.STATUS_ID, 'children'),
@@ -283,7 +326,9 @@ def add_environment_feedback_callbacks(app: NewsegsDash):
             status.ready,
         )
 
-    @app.callback(
+    # Registered by a call, not as a decorator, so that the module keeps the function itself (see
+    # `fetch_site_environment_data`)
+    app.callback(
         Output(ec.FETCH_RESULT_ID, 'data'),
 
         Input(ec.FETCH_BUTTON_ID, 'n_clicks'),
@@ -297,16 +342,7 @@ def add_environment_feedback_callbacks(app: NewsegsDash):
             (Output(ec.FETCH_RUNNING_ID, 'data'), True, False),
         ],
         prevent_initial_call = True,
-    )
-    def fetch_site_environment_data(n_clicks, site_loc, active_project_id, app_state):
-        source = registers.get_environment_data_source(_model_type(app_state))
-        location = site_location(site_loc)
-        if not n_clicks or source is None or location is None:
-            raise PreventUpdate
-        metamodel = focussed_metamodel(app.project_provider, active_project_id)
-        if metamodel is None:
-            raise PreventUpdate
-        return json.dumps(fetch_environment_data(source, location, metamodel))
+    )(fetch_site_environment_data)
 
     @app.callback(
         Output({'type': ec.ITEM_TYPE, 'key': ALL}, 'children'),
