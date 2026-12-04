@@ -8,6 +8,10 @@ openpyxl
 xlsxwriter
 dynaconf
 diskcache
+# With diskcache, the extra of dash's DiskcacheManager, at the versions of the app (conda-environment.yml,
+# requirements-pip.txt); the background callback tests pickle their jobs with multiprocess
+psutil==7.2.2
+multiprocess==0.70.19
 sqlalchemy
 pyzmq
 # Versions of the Dash stack match conda-environment.yml (dash-ag-grid: requirements-pip.txt), as the callback tests depend on Dash's request format
